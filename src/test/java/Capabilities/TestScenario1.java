@@ -4,7 +4,10 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.safari.SafariOptions;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.testng.annotations.*;
+import org.testng.Assert;
 
 import java.net.URL;
 import java.time.Duration;
@@ -27,6 +30,14 @@ public class TestScenario1 {
             ChromeOptions chromeOptions = new ChromeOptions();
             chromeOptions.setCapability("browserVersion", browserVersion);
             options = chromeOptions;
+        } else if (browser.equalsIgnoreCase("Edge")) {
+            EdgeOptions edgeOptions = new EdgeOptions();
+            edgeOptions.setCapability("browserVersion", browserVersion);
+            options = edgeOptions;
+        } else if (browser.equalsIgnoreCase("Firefox")) {
+            FirefoxOptions firefoxOptions = new FirefoxOptions();
+            firefoxOptions.setCapability("browserVersion", browserVersion);
+            options = firefoxOptions;
         } else if (browser.equalsIgnoreCase("Safari")) {
             SafariOptions safariOptions = new SafariOptions();
             safariOptions.setCapability("browserVersion", browserVersion);
@@ -56,18 +67,20 @@ public class TestScenario1 {
         driver.findElement(By.linkText("Simple Form Demo")).click();
 
         String currentUrl = driver.getCurrentUrl();
-        assert currentUrl.contains("simple-form-demo") : "URL validation failed.";
+        Assert.assertTrue(currentUrl.contains("simple-form-demo"), "URL validation failed.");
 
         String message = "Welcome to LambdaTest";
         driver.findElement(By.id("user-message")).sendKeys(message);
         driver.findElement(By.id("showInput")).click();
 
         String displayed = driver.findElement(By.id("message")).getText();
-        assert displayed.equals(message) : "Message mismatch. Expected: " + message + ", Found: " + displayed;
+        Assert.assertEquals(displayed, message, "Message mismatch.");
     }
 
     @AfterMethod
     public void tearDown() {
-        if (driver != null) driver.quit();
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }

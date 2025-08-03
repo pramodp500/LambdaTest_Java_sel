@@ -1,70 +1,77 @@
 package Capabilities;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.MutableCapabilities;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.safari.SafariOptions;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.testng.annotations.*;
-
 import java.net.URL;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 public class testScenario2_Draganddrop {
-    public static final String USERNAME = "pramqa2025";
-    public static final String ACCESS_KEY = "LT_rcCzH9ULzk30W21Z9oVvBnfN0CZp5CSg9ETGb5IyTsDkF7i";
-    public static final String GRID_URL = "https://" + USERNAME + ":" + ACCESS_KEY + "@hub.lambdatest.com/wd/hub";
+    private WebDriver driver;
 
-    WebDriver driver;
+    @Parameters({"browser", "platform", "browserVersion"})
+    @BeforeMethod
+    public void setUp(String browser, String platform, String browserVersion) throws Exception {
+        String username = "pramqa2025";
+        String accessKey = "LT_rcCzH9ULzk30W21Z9oVvBnfN0CZp5CSg9ETGb5IyTsDkF7i";
+        String gridURL = "https://" + username + ":" + accessKey + "@hub.lambdatest.com/wd/hub";
 
-    @Parameters({ "browser", "platform", "browserVersion" })
-    @Test
-    public void testDragAndDropSlider(String browser, String platform, String browserVersion) {
+        MutableCapabilities options;
+
+        if (browser.equalsIgnoreCase("Chrome")) {
+            ChromeOptions chromeOptions = new ChromeOptions();
+            chromeOptions.setCapability("browserVersion", browserVersion);
+            options = chromeOptions;
+        } else if (browser.equalsIgnoreCase("Edge")) {
+            EdgeOptions edgeOptions = new EdgeOptions();
+            edgeOptions.setCapability("browserVersion", browserVersion);
+            options = edgeOptions;
+        } else if (browser.equalsIgnoreCase("Firefox")) {
+            FirefoxOptions firefoxOptions = new FirefoxOptions();
+            firefoxOptions.setCapability("browserVersion", browserVersion);
+            options = firefoxOptions;
+        } else if (browser.equalsIgnoreCase("Safari")) {
+            SafariOptions safariOptions = new SafariOptions();
+            safariOptions.setCapability("browserVersion", browserVersion);
+            options = safariOptions;
+        } else {
+            throw new IllegalArgumentException("Unsupported browser: " + browser);
+        }
+
+        // LambdaTest-specific capabilities
+        Map<String, Object> ltOptions = new HashMap<String, Object>();
+        ltOptions.put("platformName", platform);
+        ltOptions.put("build", "LambdaTest Parallel Run");
+        ltOptions.put("name", "Simple Form Demo Test - " + browser);
+        ltOptions.put("project", "Accessibility 101");
+        ltOptions.put("selenium_version", "4.0.0");
+
+        options.setCapability("LT:Options", ltOptions);
+
+        driver = new RemoteWebDriver(new URL(gridURL), options);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+    }  @Test
+    public void testDragAndDropSlider() {
         try {
-            // Create Options object based on browser
-            MutableCapabilities options;
-            if (browser.equalsIgnoreCase("Chrome")) {
-                options = new ChromeOptions();
-            } else if (browser.equalsIgnoreCase("Safari")) {
-                options = new SafariOptions();
-            } else {
-                throw new IllegalArgumentException("Unsupported browser: " + browser);
-            }
-
-            // LambdaTest options
-            Map<String, Object> ltOptions = new HashMap<String, Object>();
-            ltOptions.put("build", "LambdaTest Selenium Playground Build");
-            ltOptions.put("name", "Drag & Drop Slider Test");
-            ltOptions.put("platformName", platform);
-            ltOptions.put("browserVersion", browserVersion);
-            ltOptions.put("project", "Accessibility 101");
-            ltOptions.put("selenium_version", "4.0.0");
-            ltOptions.put("w3c", true);
-            options.setCapability("LT:Options", ltOptions);
-
-            // Set capability if not done via LT:Options (optional)
-            options.setCapability("browserVersion", browserVersion);
-
-            // Start driver
-            driver = new RemoteWebDriver(new URL(GRID_URL), options);
-
-            // Open Playground
             driver.get("https://www.lambdatest.com/selenium-playground");
 
             // Click "Drag & Drop Sliders"
-            driver.findElement(By.linkText("Drag & Drop Sliders")).click();
+            driver.findElement(By.xpath("//a[normalize-space()='Drag & Drop Sliders']")).click();
 
             // Locate slider and its output
             WebElement slider = driver.findElement(By.xpath("//input[@value='15']"));
-            WebElement rangeText = driver.findElement(By.id("range"));
+            WebElement rangeText = driver.findElement(By.xpath("//output[@id='rangeSuccess']"));
 
             // Move the slider
             Actions actions = new Actions(driver);
-            actions.dragAndDropBy(slider, 80, 0).perform();
+            actions.dragAndDropBy(slider, 215, 0).perform();
             Thread.sleep(1000);
 
             // Validate
@@ -77,8 +84,11 @@ public class testScenario2_Draganddrop {
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            if (driver != null) driver.quit();
         }
+    }
+
+    @AfterMethod
+    public void tearDown() {
+       if (driver != null) driver.quit();
     }
 }

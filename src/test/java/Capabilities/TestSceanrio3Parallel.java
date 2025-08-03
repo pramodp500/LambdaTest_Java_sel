@@ -1,13 +1,15 @@
 package Capabilities;
 
-import org.testng.annotations.Test;
 import org.openqa.selenium.*;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.safari.SafariOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.testng.annotations.*;
+import org.testng.Assert;
 
 import java.net.URL;
 import java.time.Duration;
@@ -15,34 +17,49 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class TestSceanrio3Parallel {
+    private WebDriver driver;
 
-    WebDriver driver;
-	@Parameters({"browser", "platform", "browserVersion"})
+    @Parameters({"browser", "platform", "browserVersion"})
     @BeforeMethod
     public void setUp(String browser, String platform, String browserVersion) throws Exception {
         String username = "pramqa2025";
         String accessKey = "LT_rcCzH9ULzk30W21Z9oVvBnfN0CZp5CSg9ETGb5IyTsDkF7i";
         String gridURL = "https://" + username + ":" + accessKey + "@hub.lambdatest.com/wd/hub";
 
-        MutableCapabilities capabilities;
+        MutableCapabilities options;
 
         if (browser.equalsIgnoreCase("Chrome")) {
-            capabilities = new ChromeOptions();
+            ChromeOptions chromeOptions = new ChromeOptions();
+            chromeOptions.setCapability("browserVersion", browserVersion);
+            options = chromeOptions;
+        } else if (browser.equalsIgnoreCase("Edge")) {
+            EdgeOptions edgeOptions = new EdgeOptions();
+            edgeOptions.setCapability("browserVersion", browserVersion);
+            options = edgeOptions;
+        } else if (browser.equalsIgnoreCase("Firefox")) {
+            FirefoxOptions firefoxOptions = new FirefoxOptions();
+            firefoxOptions.setCapability("browserVersion", browserVersion);
+            options = firefoxOptions;
         } else if (browser.equalsIgnoreCase("Safari")) {
-            capabilities = new SafariOptions();
+            SafariOptions safariOptions = new SafariOptions();
+            safariOptions.setCapability("browserVersion", browserVersion);
+            options = safariOptions;
         } else {
-            throw new IllegalArgumentException("Browser not supported: " + browser);
+            throw new IllegalArgumentException("Unsupported browser: " + browser);
         }
 
+        // LambdaTest-specific capabilities
         Map<String, Object> ltOptions = new HashMap<String, Object>();
-        ltOptions.put("build", "LambdaTest Parallel Build");
-        ltOptions.put("name", "Input Form Submit Test - " + browser);
         ltOptions.put("platformName", platform);
-        ltOptions.put("browserVersion", browserVersion);
+        ltOptions.put("build", "LambdaTest Parallel Run");
+        ltOptions.put("name", "Simple Form Demo Test - " + browser);
+        ltOptions.put("project", "Accessibility 101");
         ltOptions.put("selenium_version", "4.0.0");
 
-        capabilities.setCapability("LT:Options", ltOptions);
-        driver = new RemoteWebDriver(new URL(gridURL), capabilities);
+        options.setCapability("LT:Options", ltOptions);
+
+        driver = new RemoteWebDriver(new URL(gridURL), options);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
     }
 
     @Test
